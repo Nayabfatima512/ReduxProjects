@@ -26,6 +26,7 @@ if(quality !== 'all') params.append('quality', quality);
 console.log(`${url}?${params}`)
 
     const req = await fetch(`${url}?${params}`);
+    console.log("Status:", req.status);
     const result = await req.json();
     return result.data
 })
