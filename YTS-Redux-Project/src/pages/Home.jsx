@@ -28,8 +28,6 @@ function Home() {
                 <div className="mx-[3rem] grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 p-4">
                     {items.map((movie) => (
                         <MovieCard key={movie.id} movieData={movie} />
-
-
                     ))}
                 </div>
                 <Paggination totalPage={totalPage} />
