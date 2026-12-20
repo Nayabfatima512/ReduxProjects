@@ -1,7 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import CountryCard from "./CountryCard";
 import { useEffect, useState } from "react";
-import { getCountries ,setCountry,searchCountry} from "../redux/countryListSlice";
+import { getCountries ,searchCountry} from "../redux/countryListSlice";
 import Paggination from "./Paggination";
 
 
@@ -28,7 +28,7 @@ export default function CountryList() {
                     flag={c.flags?.svg}
                     capital={c.capital}
                     region={c.region}
-                    onView = {()=> dispatch(setCountry(c))}
+                    onView = {()=> dispatch(searchCountry(c.name))}
                 />
             ))}
             <div className="flex items-center  justify-center w-full">

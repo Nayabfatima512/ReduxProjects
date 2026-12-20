@@ -10,14 +10,31 @@ export const getCountries = createAsyncThunk('Countries', async ({limit,offset})
     return data
 })
 
-export const searchCountry = createAsyncThunk("Search",async (name,{rejectWithValue})=>{
-    const res = await fetch(`${API}/name/${encodeURIComponent(name)}?fields = ${DETAIL_FIELDS}`);
-    if(!res.ok) return rejectWithValue("Country not found")
-        const data = await res.json();
-    const country = Array.isArray(data) ? data[0]: data;
-    if(!country ) return rejectWithValue("Country not found")
-        return country;
-})
+export const searchCountry = createAsyncThunk(
+  "countries/search",
+  async (name, { rejectWithValue }) => {
+    const res = await fetch(`${API}/name/${encodeURIComponent(name)}`);
+    if (!res.ok) return rejectWithValue("Country not found");
+
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) {
+      return rejectWithValue("Country not found");
+    }
+
+    const search = name.trim().toLowerCase();
+
+    // 1. bilkul same naam
+    const exact = data.find((c) => c.name.toLowerCase() === search);
+    if (exact) return exact;
+
+    // 2. jis ka naam is text se shuru ho
+    const startsWith = data.find((c) => c.name.toLowerCase().startsWith(search));
+    if (startsWith) return startsWith;
+
+    // 3. warna pehli
+    return data[0];
+  }
+);
 
 
 
@@ -57,11 +74,11 @@ const countriesSlice = createSlice({
         state.searching = true;
         state.searchError = null;
       })
-      .addCase(searchCountry.fulfilled,(state)=>{
+      .addCase(searchCountry.fulfilled,(state,action)=>{
         state.searching = false;
-        state.searchError = null;
+        state.selectedCountry = action.payload;
       })
-      .addCase(searchCountry.rejected,(state)=>{
+      .addCase(searchCountry.rejected,(state,action)=>{
         state.searching = false;
         state.searchError = action.payload || "country not found";
       })
